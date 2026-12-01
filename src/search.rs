@@ -592,7 +592,12 @@ fn search<NT: NodeType>(
 
         let new_pos = thread.apply_move(ply, pos, mv);
         thread.shared().tt.prefetch(new_pos.key());
-
+        let flat_gain = new_pos.hfcd(pos.stm()) - pos.hfcd(pos.stm());
+        if !NT::ROOT_NODE && depth <= 4 && move_count > 1 && flat_gain < 0 {
+            thread.pop_move();
+            move_count -= 1;
+            continue;
+        }
         let is_crush = mv.is_spread() && pos.top_pt(mv.spread_dest()) == Some(PieceType::Wall);
 
         if extension == 0 && is_crush && tt_move == Some(mv) {
