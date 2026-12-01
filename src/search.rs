@@ -499,6 +499,10 @@ fn search<NT: NodeType>(
                     break;
                 }
             }
+
+            if move_count > 1 && depth <= 3 && history.main_score(mv) < -10000 {
+                continue;
+            }
         }
 
         move_count += 1;
