@@ -500,7 +500,7 @@ fn search<NT: NodeType>(
                 }
             }
 
-            if move_count > 1 && depth <= 3 && history.main_score(mv) < -10000 {
+            if move_count > 1 && static_eval <= alpha && depth <= 3 && history.main_score(mv) < -10000 {
                 continue;
             }
         }
