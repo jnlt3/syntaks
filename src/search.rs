@@ -344,7 +344,7 @@ fn search<NT: NodeType>(
         && (NT::PV_NODE || expected_cutnode)
         && depth >= 3
         && (tt_move.is_none() || (tt_hit && tt_entry.depth + 2 < depth))
-        && !(tt_hit && tt_entry.depth > depth + 2)
+        && !(tt_hit && tt_entry.depth > depth + 3)
     {
         depth -= 1 + i32::from(!tt_hit);
     }
