@@ -447,6 +447,8 @@ fn search<NT: NodeType>(
         &mut data.scores,
         tt_move,
         thread.killers[ply],
+        pos.cap_sq(pos.stm())
+            .map(|capstone| thread.capstone_killers[capstone as usize][ply]),
         history,
     );
 
@@ -810,6 +812,9 @@ fn search<NT: NodeType>(
 
         if best_score >= beta {
             thread.killers[ply].push(best_move);
+            if let Some(cap_sq) = pos.cap_sq(pos.stm()) {
+                thread.capstone_killers[cap_sq][ply].push(best_move);
+            }
         }
     }
 

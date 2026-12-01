@@ -248,6 +248,7 @@ pub struct Movepicker<'a> {
     idx: usize,
     tt_move: Option<Move>,
     killers: KillerTable,
+    capstone_killers: Option<KillerTable>,
     history: HistorySlice<'a>,
     stage: Stage,
 }
@@ -259,6 +260,7 @@ impl<'a> Movepicker<'a> {
         scores: &'a mut Vec<Score>,
         tt_move: Option<Move>,
         killers: KillerTable,
+        capstone_killers: Option<KillerTable>,
         history: HistorySlice<'a>,
     ) -> Self {
         Self {
@@ -268,6 +270,7 @@ impl<'a> Movepicker<'a> {
             idx: 0,
             tt_move,
             killers,
+            capstone_killers,
             history,
             stage: Stage::TtMove,
         }
@@ -354,7 +357,11 @@ impl<'a> Movepicker<'a> {
                     }
                 }
                 Stage::Killer1 => {
-                    if let Some(killer) = self.killers.killers[0]
+                    let killer = match self.capstone_killers {
+                        Some(killers) => killers.killers[0],
+                        None => self.killers.killers[0],
+                    };
+                    if let Some(killer) = killer
                         && self.tt_move.is_none_or(|tt_move| killer != tt_move)
                         && self.pos.is_legal(killer)
                     {
