@@ -503,7 +503,7 @@ fn search<NT: NodeType>(
         }
 
         move_count += 1;
-        lmp_score += (history.main_score(mv).clamp(-14000, -700) + 34000) / 26;
+        lmp_score += (history.main_score(mv).clamp(-13000, 300) + 33000) / 26;
 
         let mut extension = 0;
 
