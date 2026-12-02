@@ -451,6 +451,7 @@ fn search<NT: NodeType>(
     );
 
     let mut move_count = 0;
+    let mut lmp_score: i32 = 0;
     let mut faillow_moves = arrayvec::ArrayVec::<Move, 32>::new();
 
     while let Some(mv) = movepicker.next() {
@@ -481,7 +482,7 @@ fn search<NT: NodeType>(
                     * (1024 + LMP_NOT_LOSING * i64::from(!losing))
                     * (1024 + LMP_PV_NODE * i64::from(NT::PV_NODE))
                     / 1024i64.pow(4);
-                if move_count as i64 >= limit {
+                if i64::from(lmp_score) >= limit * 1024 {
                     if tt_flag == TtFlag::UpperBound
                         && let Some(win) = spread_road_win(pos)
                     {
@@ -502,6 +503,7 @@ fn search<NT: NodeType>(
         }
 
         move_count += 1;
+        lmp_score += (history.main_score(mv).clamp(-14000, -700) + 34000) / 26;
 
         let mut extension = 0;
 
