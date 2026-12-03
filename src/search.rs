@@ -559,7 +559,7 @@ fn search<NT: NodeType>(
                 } else if tt_entry.score >= beta {
                     extension -= 2;
                 } else if expected_cutnode {
-                    extension -= 1;
+                    extension -= 2;
                 }
             } else if depth <= 7
                 && (ply as i32) < thread.root_depth * 2
