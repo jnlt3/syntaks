@@ -905,13 +905,14 @@ fn leaf<NT: NodeType>(
             TtFlag::LowerBound => i32::max(static_eval, score),
             TtFlag::Exact => unreachable!(),
         };
+        let score = account_for_spread(score, pos, ply, beta);
         if (flag == TtFlag::UpperBound && score < static_eval) || (flag == TtFlag::LowerBound && score > static_eval) {
             thread
                 .corrhist
                 .slice(pos, &thread.key_history)
                 .update(1, score, static_eval);
         }
-        return account_for_spread(score, pos, ply, beta);
+        return score;
     }
     account_for_spread(static_eval, pos, ply, beta)
 }
