@@ -438,7 +438,7 @@ fn search<NT: NodeType>(
 
     let mut tt_flag = TtFlag::UpperBound;
 
-    let prev_move = if ply > 0 { thread.stack[ply - 1].mv } else { None };
+    let prev_move = if ply > 1 { thread.stack[ply - 2].mv } else { None };
 
     let history = thread.history.hist_slice(pos, prev_move);
     let mut movepicker = Movepicker::new(
