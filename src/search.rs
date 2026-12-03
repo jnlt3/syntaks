@@ -645,7 +645,7 @@ fn search<NT: NodeType>(
                 tunable!(HIST_LMR: i32 = 1306; range(0, 4096));
                 tunable!(CORR_LMR: i32 = 532; range(0, 2048));
                 tunable!(THREAT_LMR: i32 = 928; range(0, 4096));
-                tunable!(SPREAD_GAIN_LMR: i32 = -551; range(-2048, 2048));
+                tunable!(SPREAD_LMR: i32 = -334; range(-2048, 2048));
 
                 r += PV_NODE_LMR * i32::from(!NT::PV_NODE);
                 r -= TTPV_LMR * i32::from(ttpv);
@@ -661,8 +661,7 @@ fn search<NT: NodeType>(
                 r -= THREAT_LMR * threats.min(2);
 
                 if mv.is_spread() {
-                    let gain = (new_pos.hfcd(pos.stm()) - pos.hfcd(pos.stm())) / 2;
-                    r += (1 - gain).clamp(0, 3) * SPREAD_GAIN_LMR;
+                    r += SPREAD_LMR;
                 }
 
                 tunable!(LMR_EXT_THRESHOLD: i32 = -1105; range(-4096, 0));
