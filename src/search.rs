@@ -905,9 +905,17 @@ fn leaf<NT: NodeType>(
             TtFlag::LowerBound => i32::max(static_eval, score),
             TtFlag::Exact => unreachable!(),
         };
-        return account_for_spread(score, pos, ply, beta);
+        return if depth == 0 {
+            account_for_spread(score, pos, ply, beta)
+        } else {
+            score
+        };
     }
-    account_for_spread(static_eval, pos, ply, beta)
+    if depth == 0 {
+        account_for_spread(static_eval, pos, ply, beta)
+    } else {
+        static_eval
+    }
 }
 
 fn run_search(shared: Arc<SharedContext>, ctx: &SearchContext, thread: &mut ThreadData) {
