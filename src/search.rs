@@ -894,6 +894,7 @@ fn leaf<NT: NodeType>(
     if !NT::PV_NODE
         && !repeated
         && let Some((mv, TtFlag::LowerBound)) = Option::zip(tt_entry.mv, tt_entry.flag)
+        && static_eval <= alpha
         && pos.is_legal(mv)
     {
         let new_pos = thread.apply_move(ply, pos, mv);
