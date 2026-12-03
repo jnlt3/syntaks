@@ -595,7 +595,7 @@ fn search<NT: NodeType>(
 
         let is_crush = mv.is_spread() && pos.top_pt(mv.spread_dest()) == Some(PieceType::Wall);
 
-        if extension == 0 && is_crush && tt_move == Some(mv) {
+        if !NT::PV_NODE && extension == 0 && is_crush && tt_move == Some(mv) {
             extension += 1;
         }
 
