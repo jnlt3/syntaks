@@ -395,7 +395,7 @@ fn search<NT: NodeType>(
             - RFP_IMPROVING * i32::from(improving)
             - RFP_OPP_WORSENING * i32::from(opp_worsening))
         .max(0);
-        if depth <= 10 && static_eval - rfp_margin >= beta {
+        if depth <= 12 && static_eval - rfp_margin >= beta {
             return if !is_decisive(static_eval) && !is_decisive(beta) {
                 ilerp::<1024>(static_eval, beta, RFP_FAILFIRM_T.val())
             } else {
@@ -639,7 +639,7 @@ fn search<NT: NodeType>(
                 let mut r = LMR_REDUCTIONS.get(depth, move_count);
 
                 tunable!(PV_NODE_LMR: i32 = 1354; range(0, 4096));
-                tunable!(TTPV_LMR: i32 = 34; range(0, 2048));
+                tunable!(TTPV_LMR: i32 = 256; range(0, 2048));
                 tunable!(CUTNODE_LMR: i32 = 2459; range(0, 4096));
                 tunable!(IMPROVING_LMR: i32 = 260; range(0, 4096));
                 tunable!(HIST_LMR: i32 = 1306; range(0, 4096));
@@ -648,7 +648,7 @@ fn search<NT: NodeType>(
                 tunable!(SPREAD_GAIN_LMR: i32 = -551; range(-2048, 2048));
 
                 r += PV_NODE_LMR * i32::from(!NT::PV_NODE);
-                r -= TTPV_LMR * i32::from(ttpv);
+                r += TTPV_LMR * i32::from(ttpv);
                 r += CUTNODE_LMR * i32::from(expected_cutnode);
                 r += IMPROVING_LMR * i32::from(!improving);
                 r -= lmr_history * HIST_LMR / 32768;
