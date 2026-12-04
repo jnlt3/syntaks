@@ -340,12 +340,17 @@ fn search<NT: NodeType>(
         tt_entry.mv
     };
 
+    let mut skip_hindsight_reduction = false;
     if excluded.is_none()
         && (NT::PV_NODE || expected_cutnode)
         && depth >= 3
         && (tt_move.is_none() || (tt_hit && tt_entry.depth + 2 < depth))
     {
-        depth -= 1 + i32::from(!tt_hit);
+        depth -= 1;
+        if !tt_hit {
+            depth -= 1;
+            skip_hindsight_reduction = true;
+        }
     }
 
     let raw_eval = if tt_hit {
@@ -377,7 +382,11 @@ fn search<NT: NodeType>(
 
         tunable!(HINDSIGHT_REDUCTION_MARGIN: i32 = 225; range(20, 400));
 
-        if depth >= 2 && parent_reduction >= 2 && static_eval + parent_static_eval >= HINDSIGHT_REDUCTION_MARGIN {
+        if !skip_hindsight_reduction
+            && depth >= 2
+            && parent_reduction >= 2
+            && static_eval + parent_static_eval >= HINDSIGHT_REDUCTION_MARGIN
+        {
             depth -= 1;
         }
 
