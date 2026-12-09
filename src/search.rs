@@ -453,6 +453,8 @@ fn search<NT: NodeType>(
     let mut move_count = 0;
     let mut faillow_moves = arrayvec::ArrayVec::<Move, 32>::new();
 
+    let initial_alpha = alpha;
+
     while let Some(mv) = movepicker.next() {
         debug_assert!(pos.is_legal(mv));
 
@@ -698,8 +700,9 @@ fn search<NT: NodeType>(
                     tunable!(LMR_HIST_BONUS_OFFSET: i32 = 355; range(0, 1024));
                     tunable!(LMR_HIST_BONUS_MAX: i32 = 3799; range(0, 4096));
 
-                    let bonus =
-                        (LMR_HIST_BONUS_SCALE * new_depth - LMR_HIST_BONUS_OFFSET).clamp(0, LMR_HIST_BONUS_MAX.val());
+                    let bonus = (LMR_HIST_BONUS_SCALE * new_depth + 480 * i32::from(static_eval < initial_alpha)
+                        - LMR_HIST_BONUS_OFFSET)
+                        .clamp(0, LMR_HIST_BONUS_MAX.val());
 
                     history.update(mv, if score > alpha { bonus } else { -bonus });
                 }
