@@ -290,9 +290,9 @@ fn search<NT: NodeType>(
     if NT::PV_NODE {
         thread.update_seldepth(ply);
     }
+    thread.inc_nodes();
 
     if ply >= MAX_DEPTH as usize {
-        thread.inc_nodes();
         let static_eval = static_eval(&mut thread.nnue_state, pos);
         let correction = thread.corrhist.slice(pos, &thread.key_history).get();
         return static_eval + correction;
@@ -321,11 +321,10 @@ fn search<NT: NodeType>(
                 Some(TtFlag::Exact) => true,
             }
         {
-            thread.inc_nodes();
             return tt_entry.score;
         }
 
-        if NT::PV_NODE && depth <= 0 && tt_entry.mv.is_some() {
+        if depth <= 0 && tt_entry.mv.is_some() {
             depth += 1;
         }
 
@@ -333,9 +332,8 @@ fn search<NT: NodeType>(
     }
 
     if depth <= 0 {
-        return leaf::<NT>(thread, pos, 0, ply, alpha, beta);
+        return leaf::<NT>(thread, pos, ply, alpha, beta);
     }
-    thread.inc_nodes();
 
     let ttpv = thread.stack[ply].ttpv;
 
@@ -849,16 +847,7 @@ fn account_for_spread(score: Score, pos: &Position, ply: usize, beta: Score) -> 
     }
 }
 
-fn leaf<NT: NodeType>(
-    thread: &mut ThreadData,
-    pos: &Position,
-    depth: i32,
-    ply: usize,
-    alpha: Score,
-    beta: Score,
-) -> Score {
-    thread.inc_nodes();
-
+fn leaf<NT: NodeType>(thread: &mut ThreadData, pos: &Position, ply: usize, _alpha: Score, beta: Score) -> Score {
     if NT::PV_NODE {
         thread.update_seldepth(ply);
     }
@@ -866,17 +855,6 @@ fn leaf<NT: NodeType>(
     let (tt_hit, tt_entry) = thread.shared().tt.probe(pos.key(), ply);
 
     let ttpv = NT::PV_NODE || tt_entry.pv;
-
-    if !NT::PV_NODE
-        && match tt_entry.flag {
-            None => false,
-            Some(TtFlag::UpperBound) => tt_entry.score <= alpha,
-            Some(TtFlag::LowerBound) => tt_entry.score >= beta,
-            Some(TtFlag::Exact) => true,
-        }
-    {
-        return account_for_spread(tt_entry.score, pos, ply, beta);
-    }
 
     let raw_eval = if tt_hit {
         tt_entry.raw_static_eval
@@ -890,28 +868,6 @@ fn leaf<NT: NodeType>(
 
     let correction = thread.corrhist.slice(pos, &thread.key_history).get();
     let static_eval = raw_eval + correction;
-
-    if ply >= MAX_DEPTH as usize {
-        return static_eval;
-    }
-
-    let repeated = depth <= -4 && thread.key_history[thread.key_history.len() - 4] == pos.key();
-    if !NT::PV_NODE
-        && tt_hit
-        && !repeated
-        && let Some((mv, flag)) = Option::zip(tt_entry.mv, tt_entry.flag)
-        && pos.is_legal(mv)
-    {
-        let new_pos = thread.apply_move(ply, pos, mv);
-        let score = -leaf::<NT>(thread, &new_pos, depth - 1, ply + 1, -alpha - 1, -alpha);
-        thread.pop_move();
-        let score = match flag {
-            TtFlag::UpperBound => i32::min(static_eval, score),
-            TtFlag::LowerBound => i32::max(static_eval, score),
-            TtFlag::Exact => unreachable!(),
-        };
-        return account_for_spread(score, pos, ply, beta);
-    }
     account_for_spread(static_eval, pos, ply, beta)
 }
 
