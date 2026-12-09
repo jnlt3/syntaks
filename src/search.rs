@@ -287,17 +287,12 @@ fn search<NT: NodeType>(
         }
     }
 
-    if depth <= 0 {
-        return leaf::<NT>(thread, pos, 0, ply, alpha, beta);
-    }
-
-    thread.inc_nodes();
-
     if NT::PV_NODE {
         thread.update_seldepth(ply);
     }
 
     if ply >= MAX_DEPTH as usize {
+        thread.inc_nodes();
         let static_eval = static_eval(&mut thread.nnue_state, pos);
         let correction = thread.corrhist.slice(pos, &thread.key_history).get();
         return static_eval + correction;
@@ -326,11 +321,21 @@ fn search<NT: NodeType>(
                 Some(TtFlag::Exact) => true,
             }
         {
+            thread.inc_nodes();
             return tt_entry.score;
+        }
+
+        if NT::PV_NODE && depth <= 0 && tt_entry.mv.is_some() {
+            depth += 1;
         }
 
         thread.stack[ply].ttpv = NT::PV_NODE || tt_entry.pv;
     }
+
+    if depth <= 0 {
+        return leaf::<NT>(thread, pos, 0, ply, alpha, beta);
+    }
+    thread.inc_nodes();
 
     let ttpv = thread.stack[ply].ttpv;
 
